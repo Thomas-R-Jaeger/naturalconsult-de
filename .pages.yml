@@ -1,0 +1,87 @@
+# Pages CMS (https://pagescms.org): Bearbeitung der Texte im Browser.
+# Jede Änderung wird als Commit ins Repo geschrieben; danach baut die
+# GitHub Action die Seite neu und lädt sie zu IONOS hoch.
+
+media:
+  input: public/lifestrings-timer
+  output: /lifestrings-timer
+
+content:
+  - name: startseite
+    label: Startseite
+    type: file
+    path: src/content/seiten/startseite.md
+    fields:
+      - { name: titel, label: Seitentitel (Browser-Tab), type: string }
+      - { name: beschreibung, label: Beschreibung für Suchmaschinen, type: text }
+      - { name: eyebrow, label: Zeile über dem Namen, type: string }
+      - { name: name, label: Name, type: string }
+      - { name: rollen, label: "Rollen (getrennt mit ' · ')", type: string }
+      - { name: text, label: Text, type: text }
+      - { name: knopf_text, label: Knopf-Text, type: string }
+      - { name: knopf_link, label: Knopf-Link, type: string }
+
+  - name: lifestrings-timer
+    label: LifeStrings Timer
+    type: file
+    path: src/content/seiten/lifestrings-timer.md
+    fields:
+      - { name: titel, label: Seitentitel (Browser-Tab), type: string }
+      - { name: beschreibung, label: Beschreibung für Suchmaschinen und LinkedIn, type: text }
+      - { name: einzeiler, label: Einzeiler unter dem Namen, type: string }
+      - { name: version, label: Version, type: string }
+      - { name: groesse, label: Dateigröße, type: string }
+      - { name: macos, label: Mindestversion macOS, type: string }
+      - { name: download_url, label: Download-Link (GitHub-Release), type: string }
+      - { name: einleitung, label: Einleitung, type: text }
+      - { name: herkunft, label: Herkunft (LifeStrings), type: text }
+      - name: bloecke
+        label: Nutzenblöcke
+        type: object
+        list: true
+        fields:
+          - name: medien
+            label: Bilder
+            type: select
+            options:
+              values: [gross-klein, ontop, ziffern-scheibe, drehgeste]
+          - { name: titel, label: Überschrift, type: string }
+          - { name: text, label: Text, type: text }
+      - { name: nicht_titel, label: "Überschrift „Was er nicht tut“", type: string }
+      - { name: nicht_text, label: "Text „Was er nicht tut“", type: text }
+      - { name: download_titel, label: Überschrift Download, type: string }
+      - { name: download_text, label: Text Download, type: text }
+      - { name: update_text, label: Text an der Update-Checkbox, type: string }
+      - { name: kleingedruckt, label: Kleingedrucktes am Formular, type: text }
+      - { name: installation, label: Installationshinweis, type: text }
+      - { name: autor_titel, label: Überschrift Autor, type: string }
+      - { name: autor_text, label: "Text Autor ([Text](Link) erlaubt)", type: text }
+      - { name: marke, label: Markenhinweis in der Fußzeile, type: text }
+
+  - name: danke
+    label: Danke-Seite (nach dem Formular)
+    type: file
+    path: src/content/seiten/danke.md
+    fields:
+      - { name: titel, label: Seitentitel (Browser-Tab), type: string }
+      - { name: text, label: Überschrift, type: string }
+      - { name: update_text, label: Hinweis zur Update-Liste, type: text }
+
+  - name: impressum
+    label: Impressum
+    type: file
+    path: src/content/seiten/impressum.md
+    fields:
+      - { name: titel, label: Überschrift, type: string }
+      - { name: beschreibung, label: Beschreibung, type: string }
+      - { name: body, label: Text, type: rich-text }
+
+  - name: datenschutz
+    label: Datenschutzerklärung
+    type: file
+    path: src/content/seiten/datenschutz.md
+    fields:
+      - { name: titel, label: Überschrift, type: string }
+      - { name: beschreibung, label: Beschreibung, type: string }
+      - { name: stand, label: Stand, type: string }
+      - { name: body, label: Text, type: rich-text }
