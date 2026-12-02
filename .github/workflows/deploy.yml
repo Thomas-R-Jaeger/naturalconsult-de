@@ -1,0 +1,73 @@
+# Baut die Astro-Seite und lädt sie per SFTP auf das IONOS-Webhosting.
+#
+#   Push auf Branch "astro"  → Test auf stage.naturalconsult.de (noindex)
+#   Manuell (Actions → Run)  → Ziel wählbar: stage oder live
+#
+# Benötigte Secrets (Repo → Settings → Secrets and variables → Actions):
+#   SFTP_HOST      z. B. home97676527.1and1-data.host
+#   SFTP_USER      SFTP-Benutzer aus dem IONOS-Kundenbereich
+#   SFTP_PASSWORD  dessen Passwort
+# Benötigte Variablen (gleiche Stelle, Reiter "Variables"):
+#   ZIEL_STAGE     Verzeichnis für stage, z. B. /naturalconsult-stage
+#   ZIEL_LIVE      Verzeichnis für live,  z. B. /naturalconsult-live
+#
+# .htaccess und .htpasswd im Zielverzeichnis werden nie überschrieben oder
+# gelöscht – dort legt IONOS den Passwortschutz ab.
+
+name: Deploy zu IONOS
+
+on:
+  push:
+    branches: [astro]
+  workflow_dispatch:
+    inputs:
+      ziel:
+        description: Ziel
+        type: choice
+        options: [stage, live]
+        default: stage
+
+concurrency:
+  group: deploy-${{ github.event.inputs.ziel || 'stage' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      ZIEL: ${{ github.event.inputs.ziel || 'stage' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Bauen
+        run: npm run build
+        env:
+          STAGE: ${{ env.ZIEL == 'stage' && '1' || '0' }}
+
+      - name: Zielverzeichnis bestimmen
+        id: pfad
+        run: |
+          if [ "$ZIEL" = "live" ]; then echo "dir=${{ vars.ZIEL_LIVE }}" >> "$GITHUB_OUTPUT"; else echo "dir=${{ vars.ZIEL_STAGE }}" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Prüfen, dass Ziel gesetzt ist
+        run: test -n "${{ steps.pfad.outputs.dir }}" || (echo "Variable ZIEL_STAGE/ZIEL_LIVE fehlt" && exit 1)
+
+      - name: Hochladen per SFTP
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm yes;
+            set net:max-retries 2;
+            mirror --reverse --delete --verbose --exclude-glob .htaccess --exclude-glob .htpasswd dist/ ${{ steps.pfad.outputs.dir }}/;
+            bye"
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
