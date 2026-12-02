@@ -1,0 +1,26 @@
+---
+// Fußzeile der Timer-Seiten. Die Landingpage zeigt den Markenhinweis,
+// die Danke-Seite verlinkt zurück auf den Timer.
+interface Props {
+  marke?: string;
+}
+const { marke } = Astro.props;
+---
+{marke ? (
+    <footer>
+        <div class="fusslinks">
+            <a href="/">naturalconsult.de</a>
+            <a href="/impressum/">Impressum</a>
+            <a href="/datenschutz/">Datenschutz</a>
+            <a href="mailto:thomas.jaeger@naturalconsult.de">thomas.jaeger@naturalconsult.de</a>
+        </div>
+        <p class="marke">{marke}</p>
+    </footer>
+) : (
+    <footer>
+        <a href="/">naturalconsult.de</a>
+        <a href="/lifestrings-timer/">LifeStrings Timer</a>
+        <a href="/impressum/">Impressum</a>
+        <a href="/datenschutz/">Datenschutz</a>
+    </footer>
+)}

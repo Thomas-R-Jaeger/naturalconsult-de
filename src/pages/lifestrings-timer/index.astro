@@ -1,0 +1,204 @@
+---
+import { getEntry } from 'astro:content';
+import Basis from '../../layouts/Basis.astro';
+import TimerFusszeile from '../../components/TimerFusszeile.astro';
+import { inlineLinks } from '../../lib/text';
+import '../../styles/timer.css';
+
+const s = (await getEntry('seiten', 'lifestrings-timer'))!.data;
+const fakten = `Version ${s.version} · ${s.groesse} · ab macOS ${s.macos} · kostenlos · von Apple notarisiert`;
+const a = '/lifestrings-timer/aufnahmen-v2';
+---
+<Basis titel={s.titel} beschreibung={s.beschreibung} farbschema>
+    <Fragment slot="head">
+        <link rel="canonical" href="https://naturalconsult.de/lifestrings-timer/">
+
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://naturalconsult.de/lifestrings-timer/">
+        <meta property="og:title" content={s.titel}>
+        <meta property="og:description" content={s.beschreibung}>
+        <meta property="og:image" content="https://naturalconsult.de/lifestrings-timer/vorschau.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:locale" content="de_DE">
+        <meta name="twitter:card" content="summary_large_image">
+
+        <link rel="icon" href="/lifestrings-timer/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="/lifestrings-timer/favicon-32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/lifestrings-timer/favicon-16.png">
+        <link rel="apple-touch-icon" href="/lifestrings-timer/apple-touch-icon.png">
+
+        <script type="application/ld+json" set:html={JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: 'LifeStrings Timer',
+            operatingSystem: `macOS ${s.macos}.0`,
+            applicationCategory: 'UtilitiesApplication',
+            softwareVersion: s.version,
+            url: 'https://naturalconsult.de/lifestrings-timer/',
+            author: { '@type': 'Person', name: 'Thomas Jäger' },
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        })} />
+    </Fragment>
+
+<div class="seite">
+
+    <header class="kopf">
+        <img src="/lifestrings-timer/icon.svg" alt="" width="72" height="72">
+        <div>
+            <h1>LifeStrings Timer</h1>
+            <p class="einzeiler">{s.einzeiler}</p>
+        </div>
+    </header>
+
+    <div class="download">
+        <a class="knopf" href="#download">Für macOS laden</a>
+        <p class="fakten">{fakten}</p>
+    </div>
+
+    <div class="film">
+        <video class="nur-hell" autoplay muted loop playsinline preload="none"
+               poster={`${a}/bewegtbild-hell-poster.png`}
+               aria-label="Das Mini-Fenster des Timers schwebt über einer Webseite, während darin weitergescrollt wird; die Anzeige wechselt von der ablaufenden Scheibe zu den Ziffern.">
+            <source src={`${a}/bewegtbild-hell.webm`} type="video/webm">
+            <source src={`${a}/bewegtbild-hell.mp4`} type="video/mp4">
+        </video>
+        <video class="nur-dunkel" autoplay muted loop playsinline preload="none"
+               poster={`${a}/bewegtbild-dunkel-poster.png`}
+               aria-label="Das Mini-Fenster des Timers schwebt über einer Webseite, während darin weitergescrollt wird; die Scheibe zeigt die verbleibende Fokuszeit.">
+            <source src={`${a}/bewegtbild-dunkel.webm`} type="video/webm">
+            <source src={`${a}/bewegtbild-dunkel.mp4`} type="video/mp4">
+        </video>
+        <img class="standbild nur-hell" src={`${a}/bewegtbild-hell-poster.png`}
+             alt="Das Mini-Fenster des Timers schwebt über einer Webseite und zeigt die ablaufende Scheibe.">
+        <img class="standbild nur-dunkel" src={`${a}/bewegtbild-dunkel-poster.png`}
+             alt="Das Mini-Fenster des Timers schwebt über einer Webseite und zeigt die ablaufende Scheibe.">
+    </div>
+
+    <p class="beschreibung">{s.einleitung}</p>
+
+    <p class="herkunft">{s.herkunft}</p>
+
+    <div class="bloecke">
+        {s.bloecke!.map((b) => (
+        <section class="block">
+            <h2>{b.titel}</h2>
+            <p>{b.text}</p>
+
+            {b.medien === 'gross-klein' && (
+            <div class="bild paar massstab">
+                <figure class="gross">
+                    <picture>
+                        <source srcset={`${a}/block1-gross-dunkel.png`} media="(prefers-color-scheme: dark)">
+                        <img src={`${a}/block1-gross-hell.png`} alt="Das große Fenster des Timers mit ablaufender Scheibe, Zykluspunkten und der Knopfleiste am unteren Rand.">
+                    </picture>
+                    <figcaption>Volle Anzeige</figcaption>
+                </figure>
+                <figure class="klein">
+                    <picture>
+                        <source srcset={`${a}/block1-klein-dunkel.png`} media="(prefers-color-scheme: dark)">
+                        <img src={`${a}/block1-klein-hell.png`} alt="Dasselbe Fenster verkleinert: nur die Scheibe, die Knöpfe erscheinen, wenn der Zeiger darüberfährt.">
+                    </picture>
+                    <figcaption>Mini-Modus</figcaption>
+                </figure>
+            </div>
+            )}
+
+            {b.medien === 'ontop' && (
+            <div class="bild">
+                <picture>
+                    <source srcset={`${a}/block2-ontop-dunkel.png`} media="(prefers-color-scheme: dark)">
+                    <img src={`${a}/block2-ontop-hell.png`} alt="Das kleine Fenster des Timers liegt über einem geöffneten Browserfenster und verdeckt nur eine Ecke davon.">
+                </picture>
+            </div>
+            )}
+
+            {b.medien === 'ziffern-scheibe' && (
+            <div class="bild paar">
+                <figure>
+                    <picture>
+                        <source srcset={`${a}/block3-ziffern-dunkel.png`} media="(prefers-color-scheme: dark)">
+                        <img src={`${a}/block3-ziffern-hell.png`} alt="Der Timer zeigt die Restzeit als große Ziffern: 30 Minuten, 0 Sekunden.">
+                    </picture>
+                    <figcaption>Ziffern</figcaption>
+                </figure>
+                <figure>
+                    <picture>
+                        <source srcset={`${a}/block3-scheibe-dunkel.png`} media="(prefers-color-scheme: dark)">
+                        <img src={`${a}/block3-scheibe-hell.png`} alt="Derselbe Stand als Scheibe: eine gefüllte Fläche auf einem Zifferblatt, das bis 60 Minuten reicht.">
+                    </picture>
+                    <figcaption>Scheibe</figcaption>
+                </figure>
+            </div>
+            )}
+
+            {b.medien === 'drehgeste' && (
+            <div class="bild">
+                <video class="nur-hell" autoplay muted loop playsinline preload="none"
+                       poster={`${a}/block4-drehgeste-hell-poster.png`}
+                       aria-label="Der Zeiger fasst die Scheibe an und dreht sie weiter; die gefüllte Fläche wächst dabei um einige Minuten.">
+                    <source src={`${a}/block4-drehgeste-hell.webm`} type="video/webm">
+                    <source src={`${a}/block4-drehgeste-hell.mp4`} type="video/mp4">
+                </video>
+                <video class="nur-dunkel" autoplay muted loop playsinline preload="none"
+                       poster={`${a}/block4-drehgeste-dunkel-poster.png`}
+                       aria-label="Der Zeiger fasst die Scheibe an und dreht sie weiter; die gefüllte Fläche wächst dabei um einige Minuten.">
+                    <source src={`${a}/block4-drehgeste-dunkel.webm`} type="video/webm">
+                    <source src={`${a}/block4-drehgeste-dunkel.mp4`} type="video/mp4">
+                </video>
+                <img class="standbild nur-hell" src={`${a}/block4-drehgeste-hell-poster.png`}
+                     alt="Der Zeiger liegt auf der Scheibe des Timers, um die Restzeit durch Drehen zu verstellen.">
+                <img class="standbild nur-dunkel" src={`${a}/block4-drehgeste-dunkel-poster.png`}
+                     alt="Der Zeiger liegt auf der Scheibe des Timers, um die Restzeit durch Drehen zu verstellen.">
+            </div>
+            )}
+        </section>
+        ))}
+    </div>
+
+    <section class="abschnitt">
+        <h2>{s.nicht_titel}</h2>
+        <p>{s.nicht_text}</p>
+    </section>
+
+    <!-- Download mit E-Mail-Hürde: Das Formular geht an das PHP-Skript auf
+         IONOS. Es trägt die Adresse in Brevo ein und leitet auf die
+         Danke-Seite mit dem Download-Link weiter. Kein JavaScript nötig. -->
+    <section class="abschnitt" id="download">
+        <h2>{s.download_titel}</h2>
+        <p>{s.download_text}</p>
+        <form class="download-form" action="/api/download.php" method="POST">
+            <div class="feldzeile">
+                <label class="honigtopf" for="website">Dieses Feld bitte leer lassen</label>
+                <input class="honigtopf" type="text" id="website" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <label class="honigtopf" for="email">E-Mail-Adresse</label>
+                <input type="email" id="email" name="email" required autocomplete="email" placeholder="E-Mail-Adresse">
+                <button type="submit">Für macOS laden</button>
+            </div>
+            <p class="einwilligung">
+                <input type="checkbox" id="update" name="update" value="1">
+                <label for="update">{s.update_text}</label>
+            </p>
+            <p class="kleingedruckt">{s.kleingedruckt} Mehr dazu in der <a href="/datenschutz/">Datenschutzerklärung</a>.</p>
+        </form>
+        <p class="fakten">{fakten}</p>
+    </section>
+
+    <section class="abschnitt">
+        <h2>{s.autor_titel}</h2>
+        <p set:html={inlineLinks(s.autor_text!)} />
+        <a class="profil" href="https://www.linkedin.com/in/thomasjaeger/">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3"></path>
+                <path d="M9.5 2.5h4v4"></path>
+                <path d="M13.5 2.5 7 9"></path>
+            </svg>
+            Thomas Jäger auf LinkedIn
+        </a>
+    </section>
+
+    <TimerFusszeile marke={s.marke} />
+
+</div>
+
+</Basis>

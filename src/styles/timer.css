@@ -1,0 +1,424 @@
+/* Plus Jakarta Sans, lokal eingebunden (woff2, Latin-Subset) statt
+   von Google Fonts geladen – kein Besucher-Request an fremde Server.
+   Lizenz: SIL OFL 1.1, siehe assets/fonts/OFL-PlusJakartaSans.txt */
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #faf8f5;
+    --text: #1c1a17;
+    --muted: #8a7f72;
+    --rahmen: rgba(0, 0, 0, 0.07);
+    --akzent: #d97706;
+    --akzent-hover: #b45309;
+    --auf-akzent: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #1e1c19;
+        --text: #ede9e3;
+        --muted: #7a7168;
+        --rahmen: rgba(255, 255, 255, 0.07);
+        --akzent: #f59e0b;
+        --akzent-hover: #d97706;
+        --auf-akzent: #1e1c19;
+    }
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+.seite {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 5rem 1.5rem 4rem;
+}
+
+/* Kopf */
+.kopf {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.kopf img {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+
+h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.einzeiler {
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+}
+
+/* Download */
+.download {
+    margin-top: 2.5rem;
+}
+
+.knopf {
+    display: inline-block;
+    background: var(--akzent);
+    color: var(--auf-akzent);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.875rem 2rem;
+    border-radius: 8px;
+    transition: background 150ms;
+}
+
+.knopf:hover,
+.knopf:focus-visible {
+    background: var(--akzent-hover);
+}
+
+.fakten {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.hinweis {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    max-width: 34rem;
+}
+
+/* Bewegtbild */
+.film {
+    margin-top: 3.5rem;
+}
+
+.film video,
+.film img {
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 10px;
+}
+
+/* Hell- und Dunkelfassung: es ist immer genau eine sichtbar.
+   Die Modus-Klassen stehen allein fuer die Sichtbarkeit; die Regeln
+   darueber setzen bewusst kein display, sonst schlagen sie diese hier. */
+.nur-hell { display: block; }
+.nur-dunkel { display: none; }
+
+@media (prefers-color-scheme: dark) {
+    .nur-hell { display: none; }
+    .nur-dunkel { display: block; }
+}
+
+/* Standbilder springen nur ein, wenn Bewegung unerwuenscht ist. */
+.standbild.nur-hell,
+.standbild.nur-dunkel { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .film video.nur-hell,
+    .film video.nur-dunkel,
+    .bild video.nur-hell,
+    .bild video.nur-dunkel { display: none; }
+
+    .standbild.nur-hell { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark) {
+    .standbild.nur-hell { display: none; }
+    .standbild.nur-dunkel { display: block; }
+}
+
+/* Fließtext */
+.beschreibung {
+    margin-top: 3.5rem;
+    font-size: 1.125rem;
+    max-width: 36rem;
+}
+
+.herkunft {
+    margin-top: 1.25rem;
+    color: var(--muted);
+    max-width: 36rem;
+}
+
+/* Blöcke */
+.bloecke {
+    margin-top: 4.5rem;
+    display: grid;
+    gap: 4rem;
+}
+
+.block h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+}
+
+.block p {
+    margin-top: 0.5rem;
+    max-width: 34rem;
+    color: var(--muted);
+}
+
+.block .bild {
+    margin-top: 1.5rem;
+}
+
+.block .bild img,
+.block .bild video {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+.block .bild > picture > img,
+.paar img { display: block; }
+
+.paar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.5rem;
+}
+
+.paar figure {
+    flex: 0 1 auto;
+}
+
+.paar figcaption {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.paar img {
+    max-height: 15rem;
+    width: auto;
+}
+
+/* Block 1 lebt vom Groessenunterschied: die beiden Fenster werden
+   im Verhaeltnis ihrer echten Kantenlaengen gezeigt, nicht gleich gross. */
+.massstab .gross img { max-height: none; height: 15rem; }
+.massstab .klein img { max-height: none; height: 7.8rem; }
+
+/* Abschnitt mit Überschrift */
+.abschnitt {
+    margin-top: 4.5rem;
+}
+
+.abschnitt h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.abschnitt p {
+    margin-top: 0.5rem;
+    max-width: 36rem;
+}
+
+.abschnitt .zweitrangig {
+    color: var(--muted);
+}
+
+/* Update-Liste */
+form {
+    margin-top: 1.25rem;
+    max-width: 30rem;
+}
+
+.feldzeile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+input[type="email"] {
+    flex: 1 1 14rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--rahmen);
+    border-radius: 8px;
+    padding: 0.75rem 0.875rem;
+}
+
+input[type="email"]:focus-visible {
+    outline: 2px solid var(--akzent);
+    outline-offset: 1px;
+    border-color: transparent;
+}
+
+button[type="submit"] {
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--auf-akzent);
+    background: var(--akzent);
+    border: 0;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    transition: background 150ms;
+}
+
+button[type="submit"]:hover,
+button[type="submit"]:focus-visible {
+    background: var(--akzent-hover);
+}
+
+.einwilligung {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+}
+
+.einwilligung input {
+    margin-top: 0.45rem;
+    flex-shrink: 0;
+    accent-color: var(--akzent);
+}
+
+.kleingedruckt {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.honigtopf {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    height: 0;
+    width: 0;
+}
+
+/* Autor */
+.profil {
+    margin-top: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+}
+
+.profil svg {
+    flex-shrink: 0;
+}
+
+/* Fußzeile */
+footer {
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rahmen);
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.fusslinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+
+.marke {
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    max-width: 34rem;
+}
+
+a {
+    color: inherit;
+}
+
+footer a,
+.kleingedruckt a,
+.profil {
+    text-decoration-color: var(--rahmen);
+    text-underline-offset: 0.2em;
+}
+
+footer a:hover,
+.profil:hover {
+    color: var(--text);
+}
+
+@media (max-width: 30rem) {
+    .seite {
+        padding-top: 3rem;
+    }
+
+    .kopf {
+        gap: 1rem;
+    }
+
+    .kopf img {
+        width: 56px;
+        height: 56px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .paar img {
+        max-height: 11rem;
+    }
+
+    .massstab .gross img { height: 11rem; }
+    .massstab .klein img { height: 5.7rem; }
+}
+
+/* Download-Formular mit E-Mail-Hürde */
+.download-form .feldzeile {
+    margin-top: 0;
+}
+
+.download-form .einwilligung label {
+    color: var(--text);
+}

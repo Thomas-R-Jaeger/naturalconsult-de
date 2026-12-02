@@ -1,0 +1,31 @@
+---
+// Gemeinsames Grundgerüst aller Seiten: <html>, <head>, Meta-Angaben.
+// Gestaltung bringt jede Seite über ihr eigenes Stylesheet mit.
+interface Props {
+  titel: string;
+  beschreibung?: string;
+  noindex?: boolean;
+  farbschema?: boolean;
+}
+
+const { titel, beschreibung, noindex = false, farbschema = false } = Astro.props;
+
+// Auf stage.naturalconsult.de wird mit STAGE=1 gebaut: dann darf keine Seite
+// in Suchmaschinen landen.
+const stage = import.meta.env.STAGE === '1' || process.env.STAGE === '1';
+---
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{titel}</title>
+    {beschreibung && <meta name="description" content={beschreibung}>}
+    {(noindex || stage) && <meta name="robots" content="noindex">}
+    {farbschema && <meta name="color-scheme" content="light dark">}
+    <slot name="head" />
+</head>
+<body>
+    <slot />
+</body>
+</html>

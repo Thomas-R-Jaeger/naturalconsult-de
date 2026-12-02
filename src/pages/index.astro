@@ -1,0 +1,45 @@
+---
+import { getEntry } from 'astro:content';
+import Basis from '../layouts/Basis.astro';
+import NcFusszeile from '../components/NcFusszeile.astro';
+import { escapeHtml } from '../lib/text';
+import '../styles/startseite.css';
+
+const seite = (await getEntry('seiten', 'startseite'))!.data;
+// "·" in den Rollen mit festen Leerzeichen, wie im Original
+const rollen = seite.rollen!.split(' · ');
+---
+<Basis titel={seite.titel} beschreibung={seite.beschreibung}>
+
+    <header>
+        <div class="logo">
+            <img src="/assets/logo.png" alt="naturalconsult">
+        </div>
+        <nav>
+            <a href={seite.knopf_link}>{seite.knopf_text}</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-image">
+                <img src="/assets/thomas.jpg" alt="Thomas Jäger">
+            </div>
+            <div class="hero-content">
+                <p class="hero-eyebrow">{seite.eyebrow}</p>
+                <h1 class="hero-name">{seite.name}</h1>
+                <p class="hero-roles" set:html={rollen.map(escapeHtml).join(' &nbsp;·&nbsp; ')} />
+                <p class="hero-text">{seite.text}</p>
+                <a href={seite.knopf_link} class="cta-button">
+                    {seite.knopf_text}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <NcFusszeile variante="start" />
+
+</Basis>

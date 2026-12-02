@@ -1,0 +1,36 @@
+---
+// Ziel nach dem Download-Formular: zeigt den Download-Link.
+// Bewusst nur eine Hürde – die Seite selbst ist nicht geschützt.
+import { getEntry } from 'astro:content';
+import Basis from '../../../layouts/Basis.astro';
+import TimerFusszeile from '../../../components/TimerFusszeile.astro';
+import '../../../styles/danke.css';
+
+const d = (await getEntry('seiten', 'danke'))!.data;
+const t = (await getEntry('seiten', 'lifestrings-timer'))!.data;
+---
+<Basis titel={d.titel} noindex farbschema>
+    <Fragment slot="head">
+        <link rel="icon" href="/lifestrings-timer/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="/lifestrings-timer/favicon-32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/lifestrings-timer/favicon-16.png">
+        <link rel="apple-touch-icon" href="/lifestrings-timer/apple-touch-icon.png">
+    </Fragment>
+
+<div class="seite">
+
+    <h1>{d.text}</h1>
+
+    <div class="download">
+        <a class="knopf" href={t.download_url}>Für macOS laden</a>
+        <p>Version {t.version} · {t.groesse} · ab macOS {t.macos} · kostenlos · von Apple notarisiert</p>
+        <p>{t.installation}</p>
+    </div>
+
+    <p class="zweitrangig">{d.update_text}</p>
+
+    <TimerFusszeile />
+
+</div>
+
+</Basis>

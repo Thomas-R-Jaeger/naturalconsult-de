@@ -1,0 +1,29 @@
+---
+// Impressum und Datenschutz: Text kommt als Markdown aus src/content/seiten/.
+import { getEntry, render } from 'astro:content';
+import Basis from './Basis.astro';
+import NcFusszeile from '../components/NcFusszeile.astro';
+import '../styles/rechtsseite.css';
+
+interface Props { id: string; }
+const eintrag = (await getEntry('seiten', Astro.props.id))!;
+const { Content } = await render(eintrag);
+const d = eintrag.data;
+---
+<Basis titel={`${d.titel} – naturalconsult`} beschreibung={d.beschreibung} noindex>
+
+    <header>
+        <a class="logo" href="/"><img src="/assets/logo.png" alt="naturalconsult"></a>
+    </header>
+
+    <main>
+        <div class:list={['inhalt', { 'ohne-stand': !d.stand }]}>
+            <h1>{d.titel}</h1>
+            {d.stand && <p class="stand">{d.stand}</p>}
+            <Content />
+        </div>
+    </main>
+
+    <NcFusszeile variante="recht" />
+
+</Basis>
