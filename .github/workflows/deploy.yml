@@ -56,8 +56,15 @@ jobs:
         run: |
           if [ "$ZIEL" = "live" ]; then echo "dir=${{ vars.ZIEL_LIVE }}" >> "$GITHUB_OUTPUT"; else echo "dir=${{ vars.ZIEL_STAGE }}" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Prüfen, dass Ziel gesetzt ist
-        run: test -n "${{ steps.pfad.outputs.dir }}" || (echo "Variable ZIEL_STAGE/ZIEL_LIVE fehlt" && exit 1)
+      # Schutz für den gemeinsamen Webspace: --delete darf nur in einem der
+      # beiden eigenen Verzeichnisse laufen, nie in / oder bei wiki, crm, sil.
+      - name: Prüfen, dass das Ziel ein eigenes Verzeichnis ist
+        run: |
+          dir="${{ steps.pfad.outputs.dir }}"
+          if ! echo "$dir" | grep -Eq '^/naturalconsult-(stage|live)$'; then
+            echo "Abbruch: Zielverzeichnis '$dir' ist nicht /naturalconsult-stage oder /naturalconsult-live"
+            exit 1
+          fi
 
       - name: Hochladen per SFTP
         run: |
