@@ -1,0 +1,30 @@
+---
+// Ziel nach dem Klick in der Double-Opt-in-Mail von Brevo.
+import { getEntry } from 'astro:content';
+import Basis from '../../../layouts/Basis.astro';
+import TimerFusszeile from '../../../components/TimerFusszeile.astro';
+import '../../../styles/danke.css';
+
+const b = (await getEntry('seiten', 'bestaetigt'))!.data;
+---
+<Basis titel={b.titel} noindex farbschema>
+    <Fragment slot="head">
+        <link rel="icon" href="/lifestrings-timer/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="/lifestrings-timer/favicon-32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/lifestrings-timer/favicon-16.png">
+        <link rel="apple-touch-icon" href="/lifestrings-timer/apple-touch-icon.png">
+    </Fragment>
+
+<div class="seite">
+
+    <h1>{b.text}</h1>
+
+    <p class="zweitrangig">{b.update_text}</p>
+
+    <p class="zweitrangig"><a href="/lifestrings-timer/">Zurück zum LifeStrings Timer</a></p>
+
+    <TimerFusszeile />
+
+</div>
+
+</Basis>

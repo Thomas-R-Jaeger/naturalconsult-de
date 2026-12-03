@@ -13,8 +13,8 @@
 
 return [
     'api_key'           => 'xkeysib-…',
-    'liste_downloads'   => 0,   // ID der Liste „Downloads"
-    'liste_updates'     => 0,   // ID der Update-Liste
-    'doi_vorlage'       => 0,   // ID der Double-Opt-in-Vorlage
-    'doi_weiterleitung' => 'https://naturalconsult.de/lifestrings-timer/',
+    'liste_downloads'   => 5,   // Liste „Downloads" (Ordner LifeStrings)
+    'liste_updates'     => 4,   // Liste „LifeStrings-Timer" = Update-Liste
+    'doi_vorlage'       => 5,   // Vorlage „DOI – LifeStrings Timer Updates" (Tag optin)
+    'doi_weiterleitung' => 'https://naturalconsult.de/lifestrings-timer/bestaetigt/',
 ];

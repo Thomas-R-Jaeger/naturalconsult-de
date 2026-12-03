@@ -67,6 +67,15 @@ content:
       - { name: text, label: Überschrift, type: string }
       - { name: update_text, label: Hinweis zur Update-Liste, type: text }
 
+  - name: bestaetigt
+    label: Bestätigt-Seite (nach Klick in der Bestätigungsmail)
+    type: file
+    path: src/content/seiten/bestaetigt.md
+    fields:
+      - { name: titel, label: Seitentitel (Browser-Tab), type: string }
+      - { name: text, label: Überschrift, type: string }
+      - { name: update_text, label: Hinweis zum Abmelden, type: text }
+
   - name: impressum
     label: Impressum
     type: file
