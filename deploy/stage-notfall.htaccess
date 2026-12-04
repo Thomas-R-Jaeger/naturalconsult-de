@@ -1,0 +1,7 @@
+# Notfall-Fassung: nur der IONOS-Passwortschutz, ohne Weiterleitung.
+# Die Action spielt sie zurück, wenn stage nach dem Hochladen nicht wie
+# erwartet antwortet (z. B. Weiterleitungsschleife oder Fehler 500).
+AuthType Basic
+AuthName "Access to /naturalconsult-stage"
+AuthUserFile __HTPASSWD_DATEI__
+Require user stage

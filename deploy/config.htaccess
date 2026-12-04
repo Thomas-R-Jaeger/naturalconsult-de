@@ -1,0 +1,2 @@
+# Konfiguration mit API-Schlüssel: niemals über das Web ausliefern.
+Require all denied

@@ -110,6 +110,23 @@ function brevo(array $cfg, string $pfad, array $daten): ?string
     return $fehler;
 }
 
+/**
+ * Ziel nach dem Klick in der Bestätigungsmail. Ein Pfad wie
+ * /lifestrings-timer/bestaetigt/ wird mit der aufgerufenen Domain ergänzt, so
+ * gilt dieselbe Konfiguration für stage und live. Eine volle URL bleibt, wie sie ist.
+ */
+function weiterleitung(string $ziel): string
+{
+    if (!str_starts_with($ziel, '/')) {
+        return $ziel;
+    }
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+    if (!in_array($host, ['naturalconsult.de', 'www.naturalconsult.de', 'stage.naturalconsult.de'], true)) {
+        $host = 'naturalconsult.de';
+    }
+    return 'https://' . $host . $ziel;
+}
+
 $fehler = [];
 
 // 1. Liste „Downloads" – ohne Double-Opt-in, wird nicht angeschrieben.
@@ -127,7 +144,7 @@ if ($update) {
         'email' => $email,
         'includeListIds' => [(int)$cfg['liste_updates']],
         'templateId' => (int)$cfg['doi_vorlage'],
-        'redirectionUrl' => (string)$cfg['doi_weiterleitung'],
+        'redirectionUrl' => weiterleitung((string)$cfg['doi_weiterleitung']),
     ]);
 }
 $fehler = array_values(array_filter($fehler));
