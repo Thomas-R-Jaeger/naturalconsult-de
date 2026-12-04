@@ -1,5 +1,0 @@
-# .htaccess für naturalconsult.de – wird von der GitHub Action hochgeladen.
-# Aufrufe über http:// auf https:// umleiten.
-<If "%{HTTPS} != 'on' && %{HTTP:X-Forwarded-Proto} != 'https'">
-    Redirect 301 "https://%{HTTP_HOST}%{REQUEST_URI}"
-</If>

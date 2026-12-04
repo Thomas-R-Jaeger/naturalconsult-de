@@ -11,16 +11,11 @@
 # Benötigte Variablen (gleiche Stelle, Reiter "Variables"):
 #   ZIEL_STAGE       Verzeichnis für stage, z. B. /naturalconsult-stage
 #   ZIEL_LIVE        Verzeichnis für live,  z. B. /naturalconsult-live
-#   (Secret) HTPASSWD_DATEI  Passwortdatei des IONOS-Passwortschutzes für stage
 #
-# Neben dem Build lädt die Action hoch:
-#   - deploy/stage.htaccess bzw. deploy/live.htaccess als .htaccess ins Ziel
-#     (http → https, auf stage zusätzlich der Passwortschutz),
-#   - /naturalconsult-config/brevo.php, erzeugt aus config/brevo.example.php
-#     mit dem Secret BREVO_API_KEY, und davor eine sperrende .htaccess.
-# Danach prüft sie stage per curl. Antwortet stage falsch (Schleife, Fehler
-# 500, kein Passwortschutz), spielt sie deploy/stage-notfall.htaccess zurück
-# und meldet den Lauf als fehlgeschlagen.
+# Neben dem Build lädt die Action /naturalconsult-config/brevo.php hoch,
+# erzeugt aus config/brevo.example.php mit dem Secret BREVO_API_KEY, und davor
+# eine sperrende .htaccess. Die .htaccess im Zielverzeichnis bleibt unberührt:
+# Auf stage legt IONOS dort den Passwortschutz ab („Geschützte Verzeichnisse“).
 
 name: Deploy zu IONOS
 
@@ -88,61 +83,20 @@ jobs:
             exit 1
           fi
           cp deploy/config.htaccess server/config.htaccess
-          if [ "$ZIEL" = "stage" ]; then
-            if [ -z "$HTPASSWD_DATEI" ]; then echo "Abbruch: Secret HTPASSWD_DATEI fehlt"; exit 1; fi
-            sed "s|__HTPASSWD_DATEI__|${HTPASSWD_DATEI}|" deploy/stage.htaccess > server/ziel.htaccess
-            sed "s|__HTPASSWD_DATEI__|${HTPASSWD_DATEI}|" deploy/stage-notfall.htaccess > server/notfall.htaccess
-          else
-            cp deploy/live.htaccess server/ziel.htaccess
-          fi
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-          HTPASSWD_DATEI: ${{ secrets.HTPASSWD_DATEI }}
 
       - name: Hochladen per SFTP
         run: |
-          set -o pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
           lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
             set sftp:auto-confirm yes;
             set cmd:fail-exit yes;
             set net:max-retries 2;
             mirror --reverse --delete --verbose --exclude-glob .htaccess --exclude-glob .htpasswd dist/ $DIR/;
-            put server/ziel.htaccess -o $DIR/.htaccess;
             put server/config.htaccess -o /naturalconsult-config/.htaccess;
             put server/brevo.php -o /naturalconsult-config/brevo.php;
-            cls -l $DIR/.htaccess;
-            cat $DIR/.htaccess;
-            bye" | sed 's|AuthUserFile .*|AuthUserFile ***|'
-        env:
-          DIR: ${{ steps.pfad.outputs.dir }}
-          SFTP_HOST: ${{ secrets.SFTP_HOST }}
-          SFTP_USER: ${{ secrets.SFTP_USER }}
-          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-
-      # Erwartet auf stage: http → 301 auf https ohne Passwortabfrage,
-      # https → 401 (Passwortschutz). Alles andere gilt als Fehler.
-      - name: stage prüfen
-        id: pruefen
-        if: env.ZIEL == 'stage'
-        run: |
-          set -u
-          sleep 5
-          http=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 http://stage.naturalconsult.de/lifestrings-timer/ || true)
-          https=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://stage.naturalconsult.de/lifestrings-timer/ || true)
-          echo "http:  $http"
-          echo "https: $https"
-          [ "$http" = "301 https://stage.naturalconsult.de/lifestrings-timer/" ] && [ "$https" = "401" ]
-
-      - name: Notfall – .htaccess ohne Weiterleitung zurückspielen
-        if: failure() && steps.pruefen.conclusion == 'failure'
-        run: |
-          lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
-            set sftp:auto-confirm yes;
-            set cmd:fail-exit yes;
-            put server/notfall.htaccess -o $DIR/.htaccess;
             bye"
-          echo "stage antwortete nicht wie erwartet – Notfall-.htaccess ist zurückgespielt."
         env:
           DIR: ${{ steps.pfad.outputs.dir }}
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
