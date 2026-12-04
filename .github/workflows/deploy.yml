@@ -83,8 +83,17 @@ jobs:
             exit 1
           fi
           cp deploy/config.htaccess server/config.htaccess
+          # Nur live bekommt eine eigene .htaccess (http → https). Auf stage
+          # gehört die .htaccess allein dem IONOS-Passwortschutz.
+          if [ "$ZIEL" = "live" ]; then
+            cp deploy/live.htaccess server/ziel.htaccess
+            echo "put server/ziel.htaccess -o $DIR/.htaccess;" > server/extra.lftp
+          else
+            : > server/extra.lftp
+          fi
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          DIR: ${{ steps.pfad.outputs.dir }}
 
       - name: Hochladen per SFTP
         run: |
@@ -96,6 +105,7 @@ jobs:
             mirror --reverse --delete --verbose --exclude-glob .htaccess --exclude-glob .htpasswd dist/ $DIR/;
             put server/config.htaccess -o /naturalconsult-config/.htaccess;
             put server/brevo.php -o /naturalconsult-config/brevo.php;
+            source server/extra.lftp;
             bye"
         env:
           DIR: ${{ steps.pfad.outputs.dir }}

@@ -1,0 +1,6 @@
+# .htaccess für naturalconsult.de (nur live) – lädt die GitHub Action hoch.
+# Aufrufe über http:// auf https:// umleiten. Auf IONOS geprüft: HTTPS ist
+# bei https-Aufrufen "on", bei http nicht.
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
