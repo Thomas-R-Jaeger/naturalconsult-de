@@ -27,13 +27,15 @@ Beim Aufruf einer Seite verarbeitet IONOS technisch notwendige Zugriffsdaten in 
 
 ## Besucherstatistik
 
-Um zu sehen, wie oft welche Seite aufgerufen wird, nutze ich IONOS WebAnalytics. Die Statistik wird aus den Server-Protokollen erstellt; dafür werden keine Cookies gesetzt und kein Skript in Ihrem Browser ausgeführt. IP-Adressen werden dabei gekürzt, sodass kein Rückschluss auf einzelne Personen möglich ist. Ich sehe nur zusammengefasste Zahlen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt darin, die Nutzung dieser Website zu verstehen und sie zu verbessern.
+Um zu sehen, wie oft welche Seite aufgerufen wird, nutze ich IONOS WebAnalytics. Die Statistik wird aus den Server-Protokollen erstellt; dafür werden keine Cookies gesetzt und kein Skript in Ihrem Browser ausgeführt. IP-Adressen werden dabei unmittelbar nach der Übermittlung anonymisiert und ohne Personenbezug verarbeitet. Ich sehe nur zusammengefasste Zahlen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt darin, die Nutzung dieser Website zu verstehen und sie zu verbessern.
 
 ## Download des LifeStrings Timer
 
 Bevor der Download-Link erscheint, frage ich nach Ihrer E-Mail-Adresse. Ich speichere sie zusammen mit dem Zeitpunkt in einer Liste „Downloads“ bei Brevo (siehe unten). Zweck ist, zu wissen, wer den Timer nutzt. Diese Liste schreibe ich nicht an, Sie erhalten darüber keine Werbung und keine Nachrichten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt darin, die Verbreitung des Timers nachzuvollziehen.
 
-Die Adresse bleibt gespeichert, bis Sie widersprechen, längstens zwei Jahre nach dem Download. Sie können jederzeit formlos per E-Mail an die oben genannte Adresse widersprechen; dann lösche ich den Eintrag.
+Zusätzlich erhalte ich bei jedem Download eine kurze E-Mail mit Ihrer Adresse, dem Zeitpunkt und der Angabe, ob Sie die Update-Liste gewählt haben. Sie wird vom Webserver bei IONOS verschickt und in meinem Postfach bei Microsoft gespeichert (siehe „E-Mail über Microsoft 365“). Zweck und Rechtsgrundlage sind dieselben wie bei der Liste.
+
+Die Adresse bleibt gespeichert, bis Sie widersprechen, längstens zwei Jahre nach dem Download; das gilt auch für die Benachrichtigungs-E-Mail. Sie können jederzeit formlos per E-Mail an die oben genannte Adresse widersprechen; dann lösche ich den Eintrag und die E-Mail.
 
 Die Datei selbst wird über GitHub ausgeliefert, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Klick auf den Download-Link ruft Ihr Browser eine Adresse bei GitHub auf; dabei verarbeitet GitHub Zugriffsdaten wie IP-Adresse und Zeitpunkt, auch in den USA. GitHub ist unter dem EU-US Data Privacy Framework zertifiziert. GitHub zählt, wie oft die Datei geladen wurde; diese Zahl ist eine reine Summe. Einzelheiten: [GitHub General Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
@@ -41,7 +43,7 @@ Die Datei selbst wird über GitHub ausgeliefert, einen Dienst der GitHub, Inc., 
 
 Beim Download können Sie zusätzlich ankreuzen, dass Sie benachrichtigt werden möchten, sobald eine neue Version erscheint. Dafür verarbeite ich Ihre E-Mail-Adresse sowie Zeitpunkt und Bestätigung der Anmeldung. Das Ankreuzen ist freiwillig und keine Bedingung für den Download.
 
-Nach dem Absenden erhalten Sie eine E-Mail mit einem Bestätigungsknopf. Erst wenn Sie darauf klicken, steht die Adresse auf der Update-Liste; bestätigen Sie nicht, wird der Eintrag nach 30 Tagen gelöscht. Über die Update-Nachricht hinaus erhalten Sie keine Post.
+Nach dem Absenden erhalten Sie eine E-Mail mit einem Bestätigungsknopf. Erst wenn Sie darauf klicken, steht die Adresse auf der Update-Liste. Der Link gilt 30 Tage; bestätigen Sie nicht, werden Sie nicht in die Update-Liste aufgenommen. Über die Update-Nachricht hinaus erhalten Sie keine Post.
 
 Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO. Sie können sie jederzeit widerrufen – über den Abmeldelink in jeder Nachricht oder formlos per E-Mail an die oben genannte Adresse. Der Widerruf wirkt für die Zukunft.
 
@@ -49,13 +51,17 @@ Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO. Sie könn
 
 Beide Listen führe ich bei der Brevo GmbH, Köpenicker Str. 126, 10179 Berlin, als Auftragsverarbeiterin; die Vereinbarung nach Art. 28 DSGVO ist Bestandteil der Nutzungsbedingungen von Brevo. Die Daten liegen auf Servern in Frankreich, Deutschland und Belgien. Brevo setzt Unterauftragsverarbeiter ein, die teilweise in den USA sitzen; dafür gelten Standardvertragsklauseln und, soweit einschlägig, das EU-US Data Privacy Framework.
 
+## E-Mail über Microsoft 365
+
+Mein E-Mail-Postfach liegt bei Microsoft 365, einem Dienst der Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Irland. Dort landen Ihre E-Mails an mich und die Benachrichtigungen über Downloads. Mit Microsoft besteht eine Vereinbarung zur Auftragsverarbeitung nach Art. 28 DSGVO. Microsoft verarbeitet die Daten überwiegend in der EU; soweit Daten in die USA gelangen, ist Microsoft unter dem EU-US Data Privacy Framework zertifiziert, ergänzend gelten Standardvertragsklauseln.
+
 ## Kontaktaufnahme
 
 Wenn Sie mir per E-Mail oder Telefon schreiben, verarbeite ich Ihre Angaben, um die Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit es um die Anbahnung oder Durchführung eines Vertrags geht, sonst Art. 6 Abs. 1 lit. f DSGVO aufgrund des berechtigten Interesses an der Beantwortung. Ich lösche die Daten, sobald sie nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungsfristen entgegenstehen.
 
 ## Weitergabe an Dritte
 
-Über die beschriebene Verarbeitung durch IONOS, GitHub und Brevo hinaus gebe ich keine personenbezogenen Daten weiter.
+Über die beschriebene Verarbeitung durch IONOS, GitHub, Brevo und Microsoft hinaus gebe ich keine personenbezogenen Daten weiter.
 
 ## Ihre Rechte
 
