@@ -17,4 +17,6 @@ return [
     'liste_updates'     => 4,   // Liste „LifeStrings-Timer" = Update-Liste
     'doi_vorlage'       => 5,   // Vorlage „DOI – LifeStrings Timer Updates" (Tag optin)
     'doi_weiterleitung' => 'https://naturalconsult.de/lifestrings-timer/bestaetigt/',
+    'benachrichtigung'  => 'thomas.jaeger@naturalconsult.de', // Mail bei jedem Download und bei Fehlern; leer = keine Mail
+    'absender'          => 'website@naturalconsult.de',
 ];

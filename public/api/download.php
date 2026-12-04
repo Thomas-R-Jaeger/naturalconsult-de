@@ -13,7 +13,9 @@
  * Gesucht wird sie zwei Ebenen über diesem Skript, im Ordner naturalconsult-config/.
  *
  * Schlägt Brevo fehl, bekommt der Besucher den Download trotzdem – die Hürde
- * soll niemanden aussperren. Der Fehler landet im PHP-Fehlerprotokoll.
+ * soll niemanden aussperren. Der Fehler landet im PHP-Fehlerprotokoll und, wenn
+ * in der Konfiguration ein Empfänger steht, als Mail bei Thomas. Jeder
+ * erfolgreiche Download löst ebenfalls eine kurze Mail aus.
  */
 
 declare(strict_types=1);
@@ -48,10 +50,38 @@ if (!is_readable($configDatei)) {
     error_log('download.php: Konfiguration fehlt: ' . $configDatei);
     weiter(DANKE);
 }
-/** @var array{api_key:string,liste_downloads:int,liste_updates:int,doi_vorlage:int,doi_weiterleitung:string} $cfg */
+/** @var array{api_key:string,liste_downloads:int,liste_updates:int,doi_vorlage:int,doi_weiterleitung:string,benachrichtigung?:string,absender?:string} $cfg */
 $cfg = require $configDatei;
 
-function brevo(array $cfg, string $pfad, array $daten): bool
+/**
+ * Schickt Thomas eine kurze Textmail. Empfänger und Absender stehen in der
+ * Konfiguration; fehlt der Empfänger, wird nichts verschickt.
+ */
+function melden(array $cfg, string $betreff, string $text): void
+{
+    $an = (string)($cfg['benachrichtigung'] ?? '');
+    if ($an === '') {
+        return;
+    }
+    $host = preg_replace('/[^a-z0-9.:-]/i', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?: 'naturalconsult.de';
+    $betreff = "[$host] $betreff";
+    if (isset($cfg['mail_protokoll'])) { // nur für Tests: Mail in Datei statt verschicken
+        file_put_contents((string)$cfg['mail_protokoll'], "An: $an\nBetreff: $betreff\n\n$text\n----\n", FILE_APPEND);
+        return;
+    }
+    $von = (string)($cfg['absender'] ?? 'website@naturalconsult.de');
+    $kopf = "From: naturalconsult.de <$von>\r\n"
+        . "MIME-Version: 1.0\r\n"
+        . "Content-Type: text/plain; charset=UTF-8\r\n"
+        . "Content-Transfer-Encoding: 8bit";
+    $ok = mail($an, '=?UTF-8?B?' . base64_encode($betreff) . '?=', $text, $kopf, '-f' . $von);
+    if (!$ok) {
+        error_log('download.php: Mail an ' . $an . ' nicht verschickt: ' . $betreff);
+    }
+}
+
+/** Ruft die Brevo-API auf. Gibt null zurück, wenn alles klappt, sonst die Fehlerbeschreibung. */
+function brevo(array $cfg, string $pfad, array $daten): ?string
 {
     $basis = $cfg['api_basis'] ?? 'https://api.brevo.com/v3'; // nur für Tests überschreibbar
     $ch = curl_init($basis . $pfad);
@@ -68,17 +98,23 @@ function brevo(array $cfg, string $pfad, array $daten): bool
     ]);
     $antwort = curl_exec($ch);
     $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlFehler = curl_error($ch);
     curl_close($ch);
-    if ($status < 200 || $status >= 300) {
-        error_log("download.php: Brevo $pfad antwortet $status: " . (is_string($antwort) ? $antwort : ''));
-        return false;
+    if ($status >= 200 && $status < 300) {
+        return null;
     }
-    return true;
+    $fehler = "Brevo $pfad antwortet $status"
+        . ($curlFehler !== '' ? " ($curlFehler)" : '')
+        . ': ' . substr(is_string($antwort) ? $antwort : '', 0, 500);
+    error_log('download.php: ' . $fehler);
+    return $fehler;
 }
+
+$fehler = [];
 
 // 1. Liste „Downloads" – ohne Double-Opt-in, wird nicht angeschrieben.
 //    updateEnabled: Gibt es den Kontakt schon, kommt nur die Liste dazu.
-brevo($cfg, '/contacts', [
+$fehler[] = brevo($cfg, '/contacts', [
     'email' => $email,
     'listIds' => [(int)$cfg['liste_downloads']],
     'updateEnabled' => true,
@@ -87,12 +123,29 @@ brevo($cfg, '/contacts', [
 // 2. Update-Liste – nur mit Häkchen, nur über Double-Opt-in.
 //    Erst der Klick in der Bestätigungsmail setzt die Adresse auf die Liste.
 if ($update) {
-    brevo($cfg, '/contacts/doubleOptinConfirmation', [
+    $fehler[] = brevo($cfg, '/contacts/doubleOptinConfirmation', [
         'email' => $email,
         'includeListIds' => [(int)$cfg['liste_updates']],
         'templateId' => (int)$cfg['doi_vorlage'],
         'redirectionUrl' => (string)$cfg['doi_weiterleitung'],
     ]);
+}
+$fehler = array_values(array_filter($fehler));
+
+// 3. Benachrichtigung an Thomas: bei jedem Download, bei Fehlern mit Hinweis.
+date_default_timezone_set('Europe/Berlin');
+$zeit = date('d.m.Y H:i');
+$text = "Adresse: $email\n"
+    . 'Update-Liste gewünscht: ' . ($update ? ($fehler === [] ? 'ja (Bestätigungsmail verschickt)' : 'ja') : 'nein') . "\n"
+    . "Zeit: $zeit\n";
+if ($fehler === []) {
+    melden($cfg, 'Neuer Download LifeStrings Timer', $text);
+} else {
+    melden($cfg, 'FEHLER beim Download-Formular',
+        "Die Adresse ist NICHT vollständig in Brevo angekommen. Bitte von Hand nachtragen.\n\n"
+        . $text . "\n" . implode("\n", $fehler) . "\n\n"
+        . "Häufige Ursachen: Brevo blockiert die IP-Adresse des Servers (Brevo → Sicherheit → Zugelassene IPs)"
+        . " oder der API-Schlüssel ist abgelaufen (Brevo → SMTP & API).\n");
 }
 
 weiter(DANKE);
