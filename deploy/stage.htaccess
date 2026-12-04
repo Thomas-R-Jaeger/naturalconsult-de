@@ -1,5 +1,5 @@
 # .htaccess für stage.naturalconsult.de – wird von der GitHub Action hochgeladen.
-# __HTPASSWD_DATEI__ ersetzt die Action durch die Repo-Variable HTPASSWD_DATEI
+# __HTPASSWD_DATEI__ ersetzt die Action durch das Repo-Secret HTPASSWD_DATEI
 # (Pfad der Passwortdatei, die IONOS unter „Geschützte Verzeichnisse“ anlegt).
 
 # Aufrufe über http:// sofort auf https:// umleiten, noch bevor nach dem

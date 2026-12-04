@@ -11,7 +11,7 @@
 # Benötigte Variablen (gleiche Stelle, Reiter "Variables"):
 #   ZIEL_STAGE       Verzeichnis für stage, z. B. /naturalconsult-stage
 #   ZIEL_LIVE        Verzeichnis für live,  z. B. /naturalconsult-live
-#   HTPASSWD_DATEI   Passwortdatei des IONOS-Passwortschutzes für stage
+#   (Secret) HTPASSWD_DATEI  Passwortdatei des IONOS-Passwortschutzes für stage
 #
 # Neben dem Build lädt die Action hoch:
 #   - deploy/stage.htaccess bzw. deploy/live.htaccess als .htaccess ins Ziel
@@ -89,7 +89,7 @@ jobs:
           fi
           cp deploy/config.htaccess server/config.htaccess
           if [ "$ZIEL" = "stage" ]; then
-            if [ -z "$HTPASSWD_DATEI" ]; then echo "Abbruch: Variable HTPASSWD_DATEI fehlt"; exit 1; fi
+            if [ -z "$HTPASSWD_DATEI" ]; then echo "Abbruch: Secret HTPASSWD_DATEI fehlt"; exit 1; fi
             sed "s|__HTPASSWD_DATEI__|${HTPASSWD_DATEI}|" deploy/stage.htaccess > server/ziel.htaccess
             sed "s|__HTPASSWD_DATEI__|${HTPASSWD_DATEI}|" deploy/stage-notfall.htaccess > server/notfall.htaccess
           else
@@ -97,7 +97,7 @@ jobs:
           fi
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-          HTPASSWD_DATEI: ${{ vars.HTPASSWD_DATEI }}
+          HTPASSWD_DATEI: ${{ secrets.HTPASSWD_DATEI }}
 
       - name: Hochladen per SFTP
         run: |
