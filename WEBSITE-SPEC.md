@@ -132,19 +132,7 @@ aus dem Internet geladene Datei handelt – einmal bestätigen."
 - Das alte WordPress auf stage bleibt als Verzeichnis liegen. Sichern oder
   löschen ist eine eigene Entscheidung, nicht Teil des Umzugs.
 
-## 11. Arbeitspakete
-
-1. Astro-Gerüst auf eigenem Branch, gemeinsames Layout, Assets übernehmen.
-2. Alle Seiten aus § 3 überführen, Inhalt unverändert.
-3. Inhalte als Markdown, Pages CMS konfigurieren (.pages.yml).
-4. Download-Hürde, Update-Checkbox und PHP-Skript nach § 4; Brevo-Liste
-   „Downloads" anlegen.
-5. GitHub Action mit SFTP-Deploy; stage umstellen und schützen; dort testen.
-6. Webstatistik in WebAnalytics prüfen und einrichten.
-7. Rechtstexte nach § 9.
-8. DNS umstellen, GitHub Pages abschalten, CNAME entfernen.
-
-## 12. Akzeptanzkriterien
+## 11. Akzeptanzkriterien
 
 Jedes einzeln belegen, nicht behaupten.
 
@@ -161,8 +149,3 @@ Jedes einzeln belegen, nicht behaupten.
 9. LinkedIn-Vorschau zeigt Titel, Beschreibung und Bild.
 10. Der Brevo-API-Schlüssel taucht in keiner ausgelieferten Datei auf.
 11. stage.naturalconsult.de ist nur mit Passwort erreichbar.
-
-## 13. Offen
-
-1. IONOS WebAnalytics: lieferte am 2026-12-02 Fehler 500 (IONOS-Störung).
-   Prüfen, ob es für naturalconsult.de zählt und was es misst.
