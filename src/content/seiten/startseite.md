@@ -1,5 +1,5 @@
 ---
-titel: TEST-Thomas Jäger – naturalconsult
+titel: Thomas Jäger – naturalconsult
 beschreibung: >-
   Thomas Jäger – Agile Coach, Facilitator und Organisationsentwickler. Ich
   begleite Teams und Führungskräfte in echten Veränderungsprozessen.
