@@ -20,5 +20,4 @@ return [
     'doi_vorlage'       => 5,   // Vorlage „DOI – LifeStrings Timer Updates" (Tag optin)
     'doi_weiterleitung' => '/lifestrings-timer/bestaetigt/', // Pfad: Domain kommt aus dem Aufruf (stage oder live)
     'benachrichtigung'  => 'thomas.jaeger@naturalconsult.de', // Mail bei jedem Download und bei Fehlern; leer = keine Mail
-    'absender'          => 'website@naturalconsult.de',
 ];

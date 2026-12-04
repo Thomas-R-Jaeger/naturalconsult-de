@@ -50,7 +50,7 @@ if (!is_readable($configDatei)) {
     error_log('download.php: Konfiguration fehlt: ' . $configDatei);
     weiter(DANKE);
 }
-/** @var array{api_key:string,liste_downloads:int,liste_updates:int,doi_vorlage:int,doi_weiterleitung:string,benachrichtigung?:string,absender?:string} $cfg */
+/** @var array{api_key:string,liste_downloads:int,liste_updates:int,doi_vorlage:int,doi_weiterleitung:string,benachrichtigung?:string} $cfg */
 $cfg = require $configDatei;
 
 /**
@@ -69,12 +69,12 @@ function melden(array $cfg, string $betreff, string $text): void
         file_put_contents((string)$cfg['mail_protokoll'], "An: $an\nBetreff: $betreff\n\n$text\n----\n", FILE_APPEND);
         return;
     }
-    $von = (string)($cfg['absender'] ?? 'website@naturalconsult.de');
-    $kopf = "From: naturalconsult.de <$von>\r\n"
-        . "MIME-Version: 1.0\r\n"
+    // Kein eigener Absender: IONOS lehnt jeden Absender ab, der kein Postfach im
+    // IONOS-Vertrag ist (sendmail-Fehler 65/69). Ohne From setzt IONOS selbst einen.
+    $kopf = "MIME-Version: 1.0\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n"
         . "Content-Transfer-Encoding: 8bit";
-    $ok = mail($an, '=?UTF-8?B?' . base64_encode($betreff) . '?=', $text, $kopf, '-f' . $von);
+    $ok = mail($an, '=?UTF-8?B?' . base64_encode($betreff) . '?=', $text, $kopf);
     if (!$ok) {
         error_log('download.php: Mail an ' . $an . ' nicht verschickt: ' . $betreff);
     }
