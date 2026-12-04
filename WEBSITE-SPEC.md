@@ -39,6 +39,7 @@ URLs bleiben unverändert.
 | Startseite | / | heutiger One-Pager, inhaltlich unverändert |
 | Timer | /lifestrings-timer/ | Landingpage, Aufbau nach § 5 |
 | Danke | /lifestrings-timer/danke/ | nach Anmeldung |
+| Bestätigt | /lifestrings-timer/bestaetigt/ | nach dem Klick in der Bestätigungsmail der Update-Liste |
 | Impressum | /impressum/ | nach § 5 DDG |
 | Datenschutz | /datenschutz/ | angepasst nach § 9 |
 
@@ -60,6 +61,11 @@ Gemeinsames Layout: Kopf, Fußzeile mit Impressum, Datenschutz, Kontakt auf jede
   liegt nur auf dem Server, nie im Browser. Das Skript setzt die Adresse auf
   „Downloads", löst bei gesetztem Häkchen das Double-Opt-in aus und gibt den
   Download-Link zurück. Schutz gegen Spam: Honigtopf-Feld.
+- Benachrichtigung: Das Skript schickt Thomas bei jedem Download eine kurze Mail
+  und bei einem Brevo-Fehler eine Fehlermail mit der Antwort von Brevo. Der
+  Besucher bekommt den Download in jedem Fall.
+- Brevo nimmt API-Aufrufe nur von freigegebenen IP-Adressen an (Brevo →
+  Sicherheit → Zugelassene IPs). Die IP des IONOS-Servers ist freigegeben.
 - Webstatistik: anonym, ohne Cookies, ohne Einwilligungsbanner.
   IONOS WebAnalytics (im Tarif Webhosting Business vorhanden).
 - Download bleibt GitHub-Release-Asset im Repo LifeStrings-Timer-Release.
@@ -111,9 +117,12 @@ aus dem Internet geladene Datei handelt – einmal bestätigen."
 ## 10. Deploy
 
 - Tarif: IONOS Webhosting Business (SFTP, PHP).
-- GitHub Action: bei Push auf main bauen, per SFTP in ein eigenes, neues
-  Verzeichnis auf dem Webspace hochladen. Bestehende Verzeichnisse auf dem
+- GitHub Action: bei Push auf den Branch astro bauen und nach stage hochladen;
+  live nur manuell (Actions → Run, Ziel „live“). Upload per SFTP in ein eigenes,
+  neues Verzeichnis auf dem Webspace. Bestehende Verzeichnisse auf dem
   Webspace werden nicht angefasst.
+- Die Brevo-Konfiguration (/naturalconsult-config/brevo.php) erzeugt die
+  Action aus config/brevo.example.php und dem Secret BREVO_API_KEY.
 - SFTP-Zugangsdaten und Brevo-API-Schlüssel als GitHub-Secrets bzw. in einer
   Konfigurationsdatei außerhalb des Web-Verzeichnisses; trägt Thomas selbst ein.
 - Test auf stage.naturalconsult.de: Verwendungsart auf das neue Verzeichnis
