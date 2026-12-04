@@ -101,15 +101,19 @@ jobs:
 
       - name: Hochladen per SFTP
         run: |
+          set -o pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
           lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
             set sftp:auto-confirm yes;
+            set cmd:fail-exit yes;
             set net:max-retries 2;
             mirror --reverse --delete --verbose --exclude-glob .htaccess --exclude-glob .htpasswd dist/ $DIR/;
             put server/ziel.htaccess -o $DIR/.htaccess;
             put server/config.htaccess -o /naturalconsult-config/.htaccess;
             put server/brevo.php -o /naturalconsult-config/brevo.php;
-            bye"
+            cls -l $DIR/.htaccess;
+            cat $DIR/.htaccess;
+            bye" | sed 's|AuthUserFile .*|AuthUserFile ***|'
         env:
           DIR: ${{ steps.pfad.outputs.dir }}
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
@@ -176,6 +180,7 @@ jobs:
           done
           lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
             set sftp:auto-confirm yes;
+            set cmd:fail-exit yes;
             mirror --reverse probe/ $DIR/_probe/;
             bye"
           sleep 3
@@ -191,6 +196,7 @@ jobs:
           done
           lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
             set sftp:auto-confirm yes;
+            set cmd:fail-exit yes;
             rm -r $DIR/_probe;
             bye" || true
         env:
@@ -219,6 +225,7 @@ jobs:
         run: |
           lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
             set sftp:auto-confirm yes;
+            set cmd:fail-exit yes;
             put server/notfall.htaccess -o $DIR/.htaccess;
             bye"
           echo "stage antwortete nicht wie erwartet – Notfall-.htaccess ist zurückgespielt."
