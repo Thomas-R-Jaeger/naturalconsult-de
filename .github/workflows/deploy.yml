@@ -21,7 +21,7 @@ name: Deploy zu IONOS
 
 on:
   push:
-    branches: [astro]
+    branches: [main]
   workflow_dispatch:
     inputs:
       ziel:

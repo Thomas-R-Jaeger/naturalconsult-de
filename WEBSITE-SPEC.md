@@ -117,7 +117,7 @@ aus dem Internet geladene Datei handelt – einmal bestätigen."
 ## 10. Deploy
 
 - Tarif: IONOS Webhosting Business (SFTP, PHP).
-- GitHub Action: bei Push auf den Branch astro bauen und nach stage hochladen;
+- GitHub Action: bei Push auf den Branch main bauen und nach stage hochladen;
   live nur manuell (Actions → Run, Ziel „live“). Upload per SFTP in ein eigenes,
   neues Verzeichnis auf dem Webspace. Bestehende Verzeichnisse auf dem
   Webspace werden nicht angefasst.

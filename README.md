@@ -14,7 +14,7 @@ Astro, statische Seiten; PHP nur für das Download-Formular (`public/api/downloa
 ## Ablauf einer Änderung
 
 1. Texte: in Pages CMS (https://app.pagescms.org) ändern. Daraus wird ein Commit, der automatisch auf stage landet.
-2. Code oder Design: ändern und auf den Branch `astro` pushen. Das landet ebenfalls automatisch auf stage.
+2. Code oder Design: ändern und auf den Branch `main` pushen. Das landet ebenfalls automatisch auf stage.
 3. Prüfen auf https://stage.naturalconsult.de (Passwortschutz).
 4. Live nur von Hand: Actions → „Deploy zu IONOS“ → Run workflow, Ziel `live`.
 
