@@ -116,6 +116,45 @@ jobs:
           SFTP_USER: ${{ secrets.SFTP_USER }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
 
+      # Diagnose: Wie sieht PHP auf IONOS einen Aufruf über http und über https?
+      # (Grundlage für die Bedingung der Weiterleitung in deploy/stage.htaccess.)
+      # Der Probeordner hebt den Passwortschutz nur für sich auf und wird gleich
+      # wieder gelöscht.
+      - name: Server-Variablen erfassen (Diagnose)
+        if: env.ZIEL == 'stage'
+        continue-on-error: true
+        run: |
+          mkdir -p probe
+          echo 'Require all granted' > probe/.htaccess
+          cat > probe/index.php <<'PHP'
+          <?php
+          header('Content-Type: text/plain');
+          foreach (['HTTPS', 'SERVER_PORT', 'REQUEST_SCHEME', 'HTTP_X_FORWARDED_PROTO', 'HTTP_X_FORWARDED_SSL', 'SERVER_SOFTWARE'] as $k) {
+              echo $k, '=', $_SERVER[$k] ?? '-', "\n";
+          }
+          PHP
+          lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm yes;
+            mkdir -p $DIR/_probe;
+            put probe/.htaccess -o $DIR/_probe/.htaccess;
+            put probe/index.php -o $DIR/_probe/index.php;
+            bye"
+          sleep 3
+          for s in http https; do
+            echo "== $s"
+            curl -s -o /dev/null -w "Status %{http_code} %{redirect_url}\n" --max-time 15 "$s://stage.naturalconsult.de/_probe/" || true
+            curl -s --max-time 15 -H 'X-Probe: 1' "$s://stage.naturalconsult.de/_probe/index.php" || true
+          done
+          lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm yes;
+            rm -r $DIR/_probe;
+            bye" || true
+        env:
+          DIR: ${{ steps.pfad.outputs.dir }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+
       # Erwartet auf stage: http → 301 auf https ohne Passwortabfrage,
       # https → 401 (Passwortschutz). Alles andere gilt als Fehler.
       - name: stage prüfen
