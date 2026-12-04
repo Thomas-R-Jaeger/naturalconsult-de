@@ -116,34 +116,78 @@ jobs:
           SFTP_USER: ${{ secrets.SFTP_USER }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
 
-      # Diagnose: Wie sieht PHP auf IONOS einen Aufruf über http und über https?
-      # (Grundlage für die Bedingung der Weiterleitung in deploy/stage.htaccess.)
-      # Der Probeordner hebt den Passwortschutz nur für sich auf und wird gleich
-      # wieder gelöscht.
-      - name: Server-Variablen erfassen (Diagnose)
+      # Diagnose: Welche Weiterleitungsregel wirkt auf IONOS? Testet mehrere
+      # Varianten in Unterordnern von _probe (jeweils eigene .htaccess) über
+      # http und https und löscht _probe danach wieder.
+      - name: Weiterleitungsvarianten testen (Diagnose)
         if: env.ZIEL == 'stage'
         continue-on-error: true
         run: |
           mkdir -p probe
-          echo 'Require all granted' > probe/.htaccess
           cat > probe/index.php <<'PHP'
           <?php
           header('Content-Type: text/plain');
-          foreach (['HTTPS', 'SERVER_PORT', 'REQUEST_SCHEME', 'HTTP_X_FORWARDED_PROTO', 'HTTP_X_FORWARDED_SSL', 'SERVER_SOFTWARE'] as $k) {
-              echo $k, '=', $_SERVER[$k] ?? '-', "\n";
+          foreach ($_SERVER as $k => $v) {
+              if (preg_match('/HTTPS|SSL|FORWARD|PORT|SCHEME|EXP_/', $k)) { echo $k, '=', is_scalar($v) ? $v : '?', "\n"; }
           }
           PHP
+          redir='https://%{HTTP_HOST}%{REQUEST_URI}'
+          mk() { mkdir -p "probe/$1"; cp probe/index.php "probe/$1/index.php"; printf '%s\n' "$2" > "probe/$1/.htaccess"; }
+          mk env "Require all granted
+          SetEnvIfExpr \"%{HTTPS} == 'on'\" EXP_HTTPS_ON=1
+          SetEnvIfExpr \"%{REQUEST_SCHEME} == 'https'\" EXP_SCHEME_HTTPS=1
+          SetEnvIfExpr \"%{SERVER_PORT} == '443'\" EXP_PORT_443=1
+          SetEnvIfExpr \"%{SERVER_PORT} == '80'\" EXP_PORT_80=1
+          <If \"%{HTTPS} == 'on'\">
+          SetEnv EXP_IF_HTTPS on
+          </If>"
+          mk if_https "Require all granted
+          <If \"%{HTTPS} != 'on'\">
+          Redirect 301 \"$redir\"
+          </If>"
+          mk if_scheme "Require all granted
+          <If \"%{REQUEST_SCHEME} == 'http'\">
+          Redirect 301 \"$redir\"
+          </If>"
+          mk if_port "Require all granted
+          <If \"%{SERVER_PORT} == '80'\">
+          Redirect 301 \"$redir\"
+          </If>"
+          mk rw_https "Require all granted
+          RewriteEngine On
+          RewriteCond %{HTTPS} !=on
+          RewriteRule ^ $redir [R=301,L]"
+          mk rw_port "Require all granted
+          RewriteEngine On
+          RewriteCond %{SERVER_PORT} =80
+          RewriteRule ^ $redir [R=301,L]"
+          for v in https scheme port; do
+            case $v in https) cond="%{HTTPS} != 'on'";; scheme) cond="%{REQUEST_SCHEME} == 'http'";; port) cond="%{SERVER_PORT} == '80'";; esac
+            mk "auth_$v" "<If \"$cond\">
+              Require all granted
+              Redirect 301 \"$redir\"
+          </If>
+          <Else>
+              AuthType Basic
+              AuthName \"Access to /naturalconsult-stage\"
+              AuthUserFile ${HTPASSWD_DATEI}
+              Require user stage
+          </Else>"
+          done
           lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
             set sftp:auto-confirm yes;
-            mkdir -p $DIR/_probe;
-            put probe/.htaccess -o $DIR/_probe/.htaccess;
-            put probe/index.php -o $DIR/_probe/index.php;
+            mirror --reverse probe/ $DIR/_probe/;
             bye"
           sleep 3
+          for d in env if_https if_scheme if_port rw_https rw_port auth_https auth_scheme auth_port; do
+            for s in http https; do
+              echo "== $d $s: $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 "$s://stage.naturalconsult.de/_probe/$d/" || true)"
+            done
+          done
           for s in http https; do
-            echo "== $s"
-            curl -s -o /dev/null -w "Status %{http_code} %{redirect_url}\n" --max-time 15 "$s://stage.naturalconsult.de/_probe/" || true
-            curl -s --max-time 15 -H 'X-Probe: 1' "$s://stage.naturalconsult.de/_probe/index.php" || true
+            echo "== env-Ausgabe $s"
+            curl -s -i --max-time 15 "$s://stage.naturalconsult.de/_probe/env/" || true
+            echo
           done
           lftp -u "$SFTP_USER","$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
             set sftp:auto-confirm yes;
@@ -151,6 +195,7 @@ jobs:
             bye" || true
         env:
           DIR: ${{ steps.pfad.outputs.dir }}
+          HTPASSWD_DATEI: ${{ secrets.HTPASSWD_DATEI }}
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_USER: ${{ secrets.SFTP_USER }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
